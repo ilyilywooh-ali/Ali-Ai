@@ -1,7 +1,9 @@
+
+
 {
   "expo": {
-    "name": "myai-assistant",
-    "slug": "myai-assistant",
+    "name": "Ali's AI",
+    "slug": "alis-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -22,3 +24,4 @@
     }
   }
 }
+
