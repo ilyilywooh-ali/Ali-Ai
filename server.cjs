@@ -1,16 +1,8 @@
 
-c
+
 const express = require('express');
 const cors = require('cors');
-const dotenv = require('dotenv');
 const OpenAI = require('openai');
-
-dotenv.config();
-
-if (!process.env.OPENAI_API_KEY) {
-  console.error('OPENAI_API_KEY is missing. Check your .env file.');
-  process.exit(1);
-}
 
 const app = express();
 
@@ -25,6 +17,10 @@ app.get('/', (req, res) => {
   res.send('Ali AI Backend is running!');
 });
 
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', app: 'Ali AI' });
+});
+
 app.post('/chat', async (req, res) => {
   try {
     const { messages } = req.body;
@@ -36,14 +32,14 @@ app.post('/chat', async (req, res) => {
     }
 
     const safeMessages = messages
-      .filter(message =>
-        ['user', 'assistant'].includes(message.role) &&
-        typeof message.content === 'string'
+      .filter(m =>
+        ['user', 'assistant'].includes(m.role) &&
+        typeof m.content === 'string'
       )
       .slice(-12)
-      .map(message => ({
-        role: message.role,
-        content: message.content.slice(0, 4000)
+      .map(m => ({
+        role: m.role,
+        content: m.content.slice(0, 4000)
       }));
 
     if (
@@ -58,28 +54,20 @@ app.post('/chat', async (req, res) => {
     const response = await client.responses.create({
       model: 'gpt-5.4-mini',
       instructions:
-        'Your name is Ali AI. You are a friendly, intelligent and helpful AI assistant. ' +
-        'Understand English, Urdu and Roman Urdu. Reply in the language used by the user. ' +
-        'Give accurate, clear and useful answers. Help with learning, coding, writing and everyday questions.',
+        'Your name is Ali AI. You are a friendly and helpful assistant. Understand English, Urdu and Roman Urdu. Reply in the language used by the user.',
       input: safeMessages,
       max_output_tokens: 1000
     });
 
-    res.json({
-      reply: response.output_text
-    });
+    res.json({ reply: response.output_text });
 
   } catch (error) {
-    console.error('Ali AI Error:', error.message);
-
+    console.error('Ali AI Error:', error);
     res.status(500).json({
-      error: 'Ali AI could not respond. Please check your API account and server.'
+      error: 'Ali AI could not respond. Check API configuration.'
     });
   }
 });
 
-const PORT = process.env.PORT || 3001;
+module.exports = app;
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Ali AI Backend running on port ${PORT}`);
-});
